@@ -1,0 +1,3 @@
+tables:
+  - source: PUBLIC.TRANSACTIONS
+    target: public.transactions

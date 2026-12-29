@@ -1,0 +1,46 @@
+# Salin ke file pribadi di luar repo dan isi kedua password dengan kredensial lab.
+agent:
+  name: neuron-lab-kafka
+  role: EXTRACT_APPLY
+  deploymentMode: SINGLE
+  workDir: /home/divspan/neuron-lab/work-kafka
+
+source:
+  type: KAFKA
+  kafka:
+    bootstrapServers: localhost:29092
+    groupId: neuron-lab-kafka-lab-dst
+    topics: [banking.transactions.cdc]
+    topicTableMap:
+      banking.transactions.cdc: PUBLIC.TRANSACTIONS
+    format: DEBEZIUM
+    startFrom: EARLIEST
+    onUndecodable: HALT
+
+tableKeys:
+  PUBLIC.TRANSACTIONS: [TRANSACTION_ID]
+
+mappingFile: /home/divspan/simulation-cdc/examples/neuroncdc/table-mapping.yaml
+
+targets:
+  - id: LAB_DST
+    type: POSTGRES
+    ip: 127.0.0.1
+    port: 55432
+    dbname: lab_dst
+    username: cdc_agent
+    password: REPLACE_WITH_LAB_PASSWORD
+    replicateDdl: false
+
+repository:
+  enabled: true
+  type: POSTGRES
+  ip: 127.0.0.1
+  port: 55432
+  dbname: lab_repo
+  schema: neuroncdc_kafka
+  username: cdc_agent
+  password: REPLACE_WITH_LAB_PASSWORD
+
+capture:
+  enabled: true
